@@ -1,5 +1,7 @@
 # Wie wijkt?
 
+Speel de quiz: https://fynnbermingham-dotcom.github.io/wie-wijkt/
+
 Voorrangsquiz voor beginnende zeilers, op basis van het Binnenvaartpolitiereglement (BPR). Geen wedstrijdregels.
 
 Tik op de boot die moet wijken. Daarna zie je de juiste manoeuvre, de regel in één zin en het artikel. Er zijn drie niveaus, een score en een overzicht van je fouten.
