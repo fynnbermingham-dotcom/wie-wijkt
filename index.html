@@ -267,7 +267,7 @@ function eind() {
   $('eindknoppen').innerHTML = (fout.length ? '<button class="pri" id="oefen">Oefen je fouten</button>' : '') + (!st.oefen && st.niveau < 3 && n >= 8 ? `<button class="${fout.length ? 'sec' : 'pri'}" id="hoger">Door naar ${NIV[st.niveau + 1][0]}</button>` : '') + '<button class="sec" id="weer">Nieuwe ronde</button><button class="sec" id="thuis">Naar begin</button>';
   if ($('oefen')) $('oefen').onclick = () => speelRonde(st.niveau, fout, true);
   if ($('hoger')) $('hoger').onclick = () => speelRonde(st.niveau + 1, Q.ronde(st.niveau + 1, nieuwZaad()));
-  $('weer').onclick = () => speelRonde(st.niveau, Q.ronde(st.niveau, nieuwZaad())); $('thuis').onclick = () => { start(); scrollTo(0, 0); };
+  $('weer').onclick = () => speelRonde(st.niveau, Q.ronde(st.niveau, nieuwZaad())); $('thuis').onclick = () => { start(); scrollTo(0, 0); ververs(); };
   $('foutblok').hidden = !fout.length; $('fouten').innerHTML = '';
   const S = st.ronde.map(q => Q.maak(q.type, q.niveau, q.seed));
   S.forEach((s, i) => {
@@ -280,9 +280,22 @@ function eind() {
   $('lijst').innerHTML = S.map((s, i) => `<li><b class="${st.ant[i].goed ? 'g">Goed' : 'f">Fout'}</b><b>${i + 1}. ${TYPE[s.type]}</b><span>${Q.artikel(s)}</span></li>`).join('');
   bewaar();
 }
+/* Nieuwe versie online? Dan ververst de quiz zichzelf, maar nooit midden in een ronde. */
+const VERSIE = 'los';
+async function ververs() {
+  if (VERSIE === 'los' || st.v !== 'start') return;
+  try {
+    const nieuw = (await (await fetch('versie.json', { cache: 'no-store' })).json()).versie;
+    if (!nieuw || nieuw === VERSIE || st.v !== 'start' || sessionStorage.getItem('wiewijkt-versie') === nieuw) return;
+    sessionStorage.setItem('wiewijkt-versie', nieuw);   // hooguit een keer per versie, dus nooit een lus
+    location.replace('./?v=' + encodeURIComponent(nieuw));
+  } catch {}
+}
+if (VERSIE !== 'los' && location.search.startsWith('?v=')) history.replaceState(null, '', './');
+document.addEventListener('visibilitychange', () => { if (!document.hidden) ververs(); });
 $('niveaus').onclick = e => { const b = e.target.closest('button'); if (b) speelRonde(+b.dataset.n, Q.ronde(+b.dataset.n, nieuwZaad())); };
 $('verder').onclick = verder; $('verder').onkeydown = e => { if (e.repeat) e.preventDefault(); };
- $('stop').onclick = () => { start(); scrollTo(0, 0); };
+ $('stop').onclick = () => { start(); scrollTo(0, 0); ververs(); };
 $('nog').onclick = () => { film.t = 0; tn = toneel($('doek'), scene); loop(0); };
 window.quiz = { get st() { return st; }, get scene() { return scene; }, speelRonde };
 function begin(d) {
@@ -290,6 +303,7 @@ function begin(d) {
   start();
 }
 const hot = window.claude?.hot; hot?.ready ? hot.ready(begin) : begin(hot?.data);
+ververs();
 }
 </script>
 </body>

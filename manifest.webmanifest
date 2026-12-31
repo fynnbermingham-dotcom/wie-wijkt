@@ -3,6 +3,7 @@
   "short_name": "Wie wijkt?",
   "description": "Voorrangsquiz voor beginnende zeilers",
   "lang": "nl",
+  "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
