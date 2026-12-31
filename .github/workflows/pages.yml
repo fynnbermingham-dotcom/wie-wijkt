@@ -18,7 +18,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: node test/engine.test.js 100
-      - run: mkdir _site && cp index.html engine.js _site/
+      - run: mkdir _site && cp -r index.html engine.js manifest.webmanifest icons _site/
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
